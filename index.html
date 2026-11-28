@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete Generator + WAPDA + LPG Log</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#eef2f7;margin:0;padding:10px}
+.box{max-width:700px;margin:auto;background:#fff;padding:16px;border-radius:14px;box-shadow:0 5px 20px rgba(0,0,0,.1)}
+h1{text-align:center;color:#0b57d0;font-size:20px;margin:0}
+.sub{text-align:center;color:#666;font-size:12px}
+h2{background:#0b57d0;color:#fff;padding:9px 10px;border-radius:8px;font-size:15px;margin:22px 0 10px 0}
+h3{margin:15px 0 5px 0;color:#0b57d0;font-size:14px}
+label{font-weight:bold;display:block;margin-top:10px;font-size:13px}
+input,select{width:100%;padding:10px;margin-top:4px;border:1px solid #ccc;border-radius:8px;font-size:14px}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.three{display:flex;gap:8px}.three>div{flex:1}
+button{width:100%;padding:13px;background:#0b57d0;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:bold;margin-top:14px;cursor:pointer}
+button.green{background:#188038} button.orange{background:#e37400}
+.card{border:1px solid #ddd;border-radius:12px;padding:12px;margin-top:12px;background:#fcfcfc}
+.card b{font-size:16px}
+.result{background:#e8f0fe;padding:10px;border-radius:8px;margin-top:10px;font-size:14px;line-height:1.8}
+.bar{height:22px;background:#eee;border-radius:20px;overflow:hidden;margin-top:8px}
+.bar-fill{height:100%;text-align:center;color:#fff;font-size:12px;line-height:22px;font-weight:bold;transition:0.5s}
+.green-bg{background:#188038}.yellow-bg{background:#f9ab00;color:#000}.red-bg{background:#d93025}
+.alert{padding:10px;border-radius:8px;margin-top:8px;font-weight:bold;text-align:center;font-size:13px}
+.alert-red{background:#ffebee;color:#c62828}.alert-yellow{background:#fef7e0;color:#7a5a00}.alert-green{background:#e8f5e9;color:#2e7d32}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+th,td{border:1px solid #ddd;padding:6px;text-align:center} th{background:#0b57d0;color:#fff}
+.report{background:#fff8e1;border:1px solid #f9ab00;padding:14px;border-radius:10px;margin-top:12px;display:none;line-height:1.9;font-size:14px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>⚡ Generator • WAPDA • LPG • Monthly Report</h1>
+<p class="sub">24 Hours Log Sheet - Har Genset Alag Alag</p>
+<label>Date - 24 Hours Ki Reading</label>
+<input type="date" id="date">
+
+<h2>1. GENERATOR - 3 ALAG ALAG</h2>
+
+<!-- 50 kVA -->
+<div class="card">
+<b>🔹 50 kVA Genset</b>
+<div class="two"><div><label>Previous Hours</label><input type="number" id="prev50" placeholder="1250"></div><div><label>Present Hours</label><input type="number" id="pres50" placeholder="1260"></div></div>
+<label>Diesel Rate Liter/Hr (Change kar sakte hain)</label><input type="number" id="rate50" value="9">
+<button onclick="calcGen('50')">50 kVA Calculate</button>
+<div class="result" id="res50">Result yahan aayega</div>
+<div class="bar"><div class="bar-fill green-bg" id="bar50" style="width:0%">0%</div></div>
+<div class="alert alert-green" id="alert50">Maintenance Status</div>
+</div>
+
+<!-- 100 kVA -->
+<div class="card">
+<b>🔹 100 kVA Genset</b>
+<div class="two"><div><label>Previous Hours</label><input type="number" id="prev100" placeholder="1250"></div><div><label>Present Hours</label><input type="number" id="pres100" placeholder="1260"></div></div>
+<label>Diesel Rate Liter/Hr</label><input type="number" id="rate100" value="19">
+<button onclick="calcGen('100')">100 kVA Calculate</button>
+<div class="result" id="res100">Result yahan aayega</div>
+<div class="bar"><div class="bar-fill green-bg" id="bar100" style="width:0%">0%</div></div>
+<div class="alert alert-green" id="alert100">Maintenance Status</div>
+</div>
+
+<!-- 200 kVA -->
+<div class="card">
+<b>🔹 200 kVA Genset</b>
+<div class="two"><div><label>Previous Hours</label><input type="number" id="prev200" placeholder="1250"></div><div><label>Present Hours</label><input type="number" id="pres200" placeholder="1260"></div></div>
+<label>Diesel Rate Liter/Hr</label><input type="number" id="rate200" value="38">
+<button onclick="calcGen('200')">200 kVA Calculate</button>
+<div class="result" id="res200">Result yahan aayega</div>
+<div class="bar"><div class="bar-fill green-bg" id="bar200" style="width:0%">0%</div></div>
+<div class="alert alert-green" id="alert200">Maintenance Status</div>
+</div>
+
+<h2>2. DIESEL PURCHASE - Kis Date Ko Kitna Liya</h2>
+<div class="two"><div><label>Purchase Date</label><input type="date" id="dDate"></div><div><label>Diesel Liters Purchase</label><input type="number" id="dLiters" placeholder="e.g. 500"></div></div>
+<label>Supplier / Slip No (Optional)</label><input type="text" id="dNote" placeholder="e.g. PSO Pump / Slip 123">
+<button class="green" onclick="addDiesel()">Diesel Purchase Add Karein</button>
+<table><thead><tr><th>Date</th><th>Liters</th><th>Note</th></tr></thead><tbody id="dieselBody"></tbody></table>
+
+<h2>3. WAPDA READING - T1 & T2 (MF 20)</h2>
+<h3>T1 Meter</h3>
+<div class="two"><div><label>T1 Previous</label><input type="number" id="prevT1"></div><div><label>T1 Present</label><input type="number" id="presT1"></div></div>
+<div class="result" id="resT1">T1 Units yahan aayenge</div>
+<h3>T2 Meter</h3>
+<div class="two"><div><label>T2 Previous</label><input type="number" id="prevT2"></div><div><label>T2 Present</label><input type="number" id="presT2"></div></div>
+<div class="result" id="resT2">T2 Units yahan aayenge</div>
+<button onclick="calcWapda()">WAPDA Calculate</button>
+
+<h2>4. LPG CYLINDER</h2>
+<div class="three">
+<div><label>Receive Cylinder</label><input type="number" id="lpgRec" placeholder="Kitne aaye"></div>
+<div><label>Kilo Per Cylinder</label><input type="number" id="lpgKilo" value="45" placeholder="45"></div>
+<div><label>Connected</label><input type="number" id="lpgConn" placeholder="Kitne lage hain"></div>
+</div>
+<label>Backup Me Kitne Hain</label><input type="number" id="lpgBackup" placeholder="Kitne backup me">
+<button class="orange" onclick="calcLpg()">LPG Save Karein</button>
+<div class="result" id="resLpg">LPG detail yahan aayegi</div>
+
+<h2>5. MONTHLY REPORT</h2>
+<label>Month Select Karein</label><input type="month" id="month">
+<button onclick="monthlyReport()">Monthly Report Banayein</button>
+<div class="report" id="monthlyBox"></div>
+
+<h2>📋 DAILY LOG SHEET</h2>
+<table><thead><tr><th>Date</th><th>Genset</th><th>24H Run</th><th>Diesel Used</th><th>WAPDA T1+T2</th></tr></thead><tbody id="logBody"></tbody></table>
+<button onclick="clearAll()" style="background:#d93025">Sab Clear Karein</button>
+</div>
+
+<script>
+let totals={dieselUsed:0,dieselPurchased:0,wapda:0,lpgCyl:0};
+function calcGen(kva){
+  let prev=parseFloat(document.getElementById('prev'+kva).value)||0;
+  let pres=parseFloat(document.getElementById('pres'+kva).value)||0;
+  let rate=parseFloat(document.getElementById('rate'+kva).value)||0;
+  if(pres<prev){alert("Present, Previous se kam nahi ho sakta");return;}
+  let running=pres-prev;
+  let diesel=running*rate;
+  // Maintenance 200 hrs cycle
+  let inCycle = pres % 200;
+  let remain = 200 - inCycle;
+  let percent = Math.round((inCycle/200)*100);
+  document.getElementById('res'+kva).innerHTML=24 Ghante Me Chala: <b>${running.toFixed(1)} Hours</b><br>Diesel Consumed (24H): <b>${diesel.toFixed(1)} Liters</b><br>Next Maintenance: <b>${pres+remain} Hrs</b> | Baqi: <b>${remain} Hrs</b>;
+  let bar=document.getElementById('bar'+kva);
+  bar.style.width=percent+'%'; bar.innerText=percent+'% Used';
+  let al=document.getElementById('alert'+kva);
+  if(percent<50){bar.className='bar-fill green-bg';al.className='alert alert-green';al.innerText='✅ GREEN - Genset OK hai, Maintenance me '+remain+' Ghante baqi hain';}
+  else if(percent<85){bar.className='bar-fill yellow-bg';al.className='alert alert-yellow';al.innerText='⚠️ YELLOW - Dhyan dein! Maintenance qareeb hai, sirf '+remain+' Ghante baqi hain';}
+  else{bar.className='bar-fill red-bg';al.className='alert alert-red';al.innerText='🚨 RED - MAINTENANCE ALERT! Abhi Maintenance karein, sirf '+remain+' Ghante baqi hain';}
+  totals.dieselUsed+=diesel;
+  // Save log
+  let logs=JSON.parse(localStorage.getItem('allLogs')||'[]');
+  logs.unshift({date:document.getElementById('date').value, genset:kva+' kVA', run:running.toFixed(1), diesel:diesel.toFixed(1), wapda:'-'});
+  localStorage.setItem('allLogs',JSON.stringify(logs)); showLogs();
+}
+function addDiesel(){
+  let d=document.getElementById('dDate').value, l=parseFloat(document.getElementById('dLiters').value)||0, n=document.getElementById('dNote').value;
+  if(!l){alert("Liters likhen");return;}
+  totals.dieselPurchased+=l;
+  let arr=JSON.parse(localStorage.getItem('dieselP')||'[]'); arr.unshift({d,l,n}); localStorage.setItem('dieselP',JSON.stringify(arr));
+  showDiesel();
+}
+function showDiesel(){
+  let arr=JSON.parse(localStorage.getItem('dieselP')||'[]'); let h='';
+  arr.forEach(x=>h+=<tr><td>${x.d}</td><td>${x.l} L</td><td>${x.n}</td></tr>);
+  document.getElementById('dieselBody').innerHTML=h||'<tr><td colspan="3">Koi purchase nahi</td></tr>';
+}
+function calcWapda(){
+  let t1=(parseFloat(document.getElementById('presT1').value)||0)-(parseFloat(document.getElementById('prevT1').value)||0);
+  let t2=(parseFloat(document.getElementById('presT2').value)||0)-(parseFloat(document.getElementById('prevT2').value)||0);
+  let u1=t1*20, u2=t2*20;
+  document.getElementById('resT1').innerHTML=T1 Difference: ${t1} x 20 = <b>${u1} Units</b>;
+  document.getElementById('resT2').innerHTML=T2 Difference: ${t2} x 20 = <b>${u2} Units</b> | Total WAPDA: <b>${u1+u2} Units</b>;
+  totals.wapda=u1+u2;
+}
+function calcLpg(){
+  let rec=parseFloat(document.getElementById('lpgRec').value)||0;
+  let kilo=parseFloat(document.getElementById('lpgKilo').value)||0;
+  let conn=parseFloat(document.getElementById('lpgConn').value)||0;
+  let back=parseFloat(document.getElementById('lpgBackup').value)||0;
+  totals.lpgCyl+=rec;
+  document.getElementById('resLpg').innerHTML=Receive: <b>${rec} Cylinder</b> | Total Kilo: <b>${rec*kilo} Kg</b><br>Connected: <b>${conn}</b> | Backup Me: <b>${back}</b> | Total Stock: <b>${conn+back}</b>;
+  let arr=JSON.parse(localStorage.getItem('lpg')||'[]'); arr.unshift({rec,kilo,conn,back}); localStorage.setItem('lpg',JSON.stringify(arr));
+}
+function showLogs(){
+  let logs=JSON.parse(localStorage.getItem('allLogs')||'[]'); let h='';
+  logs.forEach(l=>h+=<tr><td>${l.date}</td><td>${l.genset}</td><td>${l.run} Hrs</td><td>${l.diesel} L</td><td>${l.wapda}</td></tr>);
+  document.getElementById('logBody').innerHTML=h||'<tr><td colspan="5">Koi entry nahi</td></tr>';
+}
+function monthlyReport(){
+  let m=document.getElementById('month').value||'Is Mahine';
+  let box=document.getElementById('monthlyBox'); box.style.display='block';
+  box.innerHTML=`<b>📊 MONTHLY REPORT - ${m}</b><br>
+  ✅ Total WAPDA Units (T1+T2): <b>${totals.wapda.toFixed(1)} Units</b><br>
+  ✅ Total Diesel Purchase: <b>${totals.dieselPurchased.toFixed(1)} Liters</b><br>
+  ✅ Total Diesel Used (3 Genset): <b>${totals.dieselUsed.toFixed(1)} Liters</b><br>
+  ✅ Diesel Balance: <b>${(totals.dieselPurchased-totals.dieselUsed).toFixed(1)} Liters</b><br>
+  ✅ LPG Cylinder Received: <b>${totals.lpgCyl} Cylinder</b><br>
+  <span style="font-size:12px;color:#666">Note: Ye report is page par calculate ki gayi entries se banti hai.</span>`;
+}
+function clearAll(){ if(confirm("Sab clear karein?")){localStorage.clear(); location.reload();} }
+document.getElementById('date').valueAsDate=new Date();
+document.getElementById('dDate').valueAsDate=new Date();
+showDiesel(); showLogs();
+</script>
+</body>
+</html>
